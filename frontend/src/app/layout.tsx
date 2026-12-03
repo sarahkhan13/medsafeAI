@@ -23,18 +23,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={jakarta.variable}>
-      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <body className="min-h-screen flex flex-col text-slate-900">
         <Navbar />
         <DisclaimerBanner />
         <main className="flex-1">{children}</main>
-        <footer className="no-print border-t border-slate-200 bg-white py-6 mt-12">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-600">
-            <p className="font-medium text-slate-800">
-              MedSafe AI • IGNITRON 2K26 Code Rush Hackathon (HealthTech)
-            </p>
-            <p className="text-xs text-slate-500 text-center sm:text-right">
-              Gemini Multimodal Vision + Deterministic Python Safety Engine • Zero AI Medical Hallucination
-            </p>
+        <footer className="no-print border-t border-slate-200/80 bg-white/80 py-4 mt-10">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+            MedSafe AI • Smart Medicine Safety Checker
           </div>
         </footer>
       </body>
