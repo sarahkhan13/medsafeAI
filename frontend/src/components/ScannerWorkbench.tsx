@@ -13,6 +13,7 @@ import {
   Sparkles,
   Trash2,
   UploadCloud,
+  UserCheck,
   X,
 } from "lucide-react";
 import { DEMO_PRESETS, type DemoPreset } from "@/data/demoPresets";
@@ -29,10 +30,10 @@ import { SafetyAuditDashboard } from "./SafetyAuditDashboard";
 type PipelineStep = 0 | 1 | 2 | 3 | 4;
 
 const PIPELINE_STEPS = [
-  { step: 1, label: "Uploading Images" },
-  { step: 2, label: "Reading Strips with Gemini Vision" },
-  { step: 3, label: "Cross-Checking Salts" },
-  { step: 4, label: "Running Safety Engine" },
+  { step: 1, label: "1. Uploading Photos" },
+  { step: 2, label: "2. Reading Strips (Gemini)" },
+  { step: 3, label: "3. Checking Salts" },
+  { step: 4, label: "4. Safety Report Ready" },
 ];
 
 export function ScannerWorkbench() {
@@ -55,7 +56,6 @@ export function ScannerWorkbench() {
   const [auditResult, setAuditResult] = useState<AuditResponse | null>(null);
   const [activePresetTitle, setActivePresetTitle] = useState<string | null>(null);
 
-  // Live camera capture modal state
   const [cameraOpen, setCameraOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -82,7 +82,6 @@ export function ScannerWorkbench() {
       });
   }, [searchParams]);
 
-  // Auto-load demo preset if ?preset= is passed
   useEffect(() => {
     const presetId = searchParams.get("preset");
     if (presetId) {
@@ -121,7 +120,7 @@ export function ScannerWorkbench() {
   const addFiles = (incoming: FileList | File[]) => {
     const arr = Array.from(incoming).filter((f) => f.type.startsWith("image/"));
     if (!arr.length) {
-      setErrorMsg("Please select image files (JPG, PNG, or WebP).");
+      setErrorMsg("Please choose photo files (JPG, PNG, or WebP).");
       return;
     }
     setErrorMsg(null);
@@ -148,7 +147,7 @@ export function ScannerWorkbench() {
       }, 60);
     } catch {
       setErrorMsg(
-        "Could not access live camera in browser. Please allow camera permission or upload photos directly."
+        "Camera permission was blocked. Please tap 'Choose Photos from Device' instead."
       );
     }
   };
@@ -192,12 +191,12 @@ export function ScannerWorkbench() {
       setPipelineNotes(res.pipeline_notes);
       if (res.medicines.length === 0) {
         setErrorMsg(
-          "Gemini Vision could not detect clear medicines in those images. Try clearer lighting or add medicines manually below."
+          "Could not read any medicine names from those photos. Please try a clearer photo or add medicines below."
         );
       }
     } catch (err) {
       setPipelineStep(0);
-      setErrorMsg(err instanceof Error ? err.message : "Failed to extract medicines.");
+      setErrorMsg(err instanceof Error ? err.message : "Failed to read medicine photos.");
     } finally {
       setExtracting(false);
     }
@@ -219,7 +218,7 @@ export function ScannerWorkbench() {
       });
       setAuditResult(res);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Safety audit failed.");
+      setErrorMsg(err instanceof Error ? err.message : "Safety check failed.");
     } finally {
       setAuditing(false);
     }
@@ -229,9 +228,9 @@ export function ScannerWorkbench() {
     setErrorMsg(null);
     setFiles([]);
     setActivePresetTitle(preset.title);
-    setModelUsed("Demo Preset (Deterministic Audit Ready)");
+    setModelUsed("Demo Example");
     setPipelineNotes([
-      `Loaded "${preset.title}". You can edit any salt/dosage below or run the Safety Audit immediately.`,
+      `Loaded example "${preset.title}". Your safety report is shown below, and you can also edit any medicine.`,
     ]);
     const cloned = preset.medicines.map((m) => ({
       ...m,
@@ -252,7 +251,7 @@ export function ScannerWorkbench() {
       setAuditResult(res);
     } catch (err) {
       setAuditResult(null);
-      setErrorMsg(err instanceof Error ? err.message : "Demo audit failed.");
+      setErrorMsg(err instanceof Error ? err.message : "Demo check failed.");
     } finally {
       setAuditing(false);
     }
@@ -279,50 +278,75 @@ export function ScannerWorkbench() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-7">
-      {/* Header + Family Profile Context */}
-      <div className="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-            Multi-Strip &amp; Prescription Safety Scanner
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-1">
-            Upload 1 to 5 medicine strips or a handwritten prescription in one shot. Gemini Vision
-            extracts the salts; our deterministic Python rules audit every clash.
-          </p>
-        </div>
-
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-3 flex items-center gap-3 shrink-0">
-          <FolderHeart className="h-5 w-5 text-teal-700 shrink-0" />
-          <div>
-            <label
-              htmlFor="profile-select"
-              className="block text-[11px] font-bold uppercase tracking-wider text-slate-500"
-            >
-              Cross-Check Family Cabinet
-            </label>
-            <select
-              id="profile-select"
-              value={selectedProfileId ?? ""}
-              onChange={(e) => {
-                const val = e.target.value;
-                setSelectedProfileId(val ? Number(val) : null);
-              }}
-              className="text-sm font-extrabold text-slate-900 bg-transparent focus:outline-none pr-4"
-            >
-              <option value="">Standalone Check (No Cabinet)</option>
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.medicines.length} saved)
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+      {/* Page Title */}
+      <div className="no-print">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-950 tracking-tight">
+          Check Medicine Strips &amp; Prescriptions
+        </h1>
+        <p className="text-base sm:text-lg text-slate-700 mt-1.5">
+          Follow the simple steps below. You can check up to 5 medicine photos together.
+        </p>
       </div>
+
+      {/* Step 1: Tap-Friendly Family Profile Selector */}
+      <section className="no-print bg-white border-2 border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <div className="flex items-center gap-2.5">
+          <FolderHeart className="h-6 w-6 text-teal-700 shrink-0" />
+          <h2 className="text-xl font-extrabold text-slate-950">
+            Step 1: Who are these medicines for?
+          </h2>
+        </div>
+        <p className="text-sm sm:text-base text-slate-600">
+          Tap a family member below to automatically check for clashes with their saved daily
+          medicines.
+        </p>
+
+        <div className="flex flex-wrap gap-3 pt-1">
+          {profiles.map((p) => {
+            const active = p.id === selectedProfileId;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setSelectedProfileId(p.id)}
+                className={`flex items-center gap-2.5 px-4 py-3 min-h-12 rounded-xl border-2 text-left transition-all ${
+                  active
+                    ? "bg-teal-700 border-teal-700 text-white shadow-sm"
+                    : "bg-slate-50 border-slate-300 text-slate-900 hover:border-teal-500"
+                }`}
+              >
+                <UserCheck className="h-5 w-5 shrink-0" />
+                <div>
+                  <div className="font-extrabold text-base leading-tight">{p.name}</div>
+                  <div
+                    className={`text-xs font-semibold ${
+                      active ? "text-teal-100" : "text-slate-600"
+                    }`}
+                  >
+                    {p.medicines.length} saved tablet{p.medicines.length === 1 ? "" : "s"}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setSelectedProfileId(null)}
+            className={`px-4 py-3 min-h-12 rounded-xl border-2 text-base font-bold transition-all ${
+              selectedProfileId === null
+                ? "bg-slate-900 border-slate-900 text-white"
+                : "bg-white border-slate-300 text-slate-800 hover:bg-slate-100"
+            }`}
+          >
+            Just Check Strips Only
+          </button>
+        </div>
+      </section>
 
       {/* Live Pipeline Progress Bar */}
       {(pipelineStep > 0 || extracting || auditing) && (
-        <div className="no-print bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+        <div className="no-print bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-xs">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {PIPELINE_STEPS.map((item) => {
               const isDone =
@@ -336,20 +360,20 @@ export function ScannerWorkbench() {
               return (
                 <div
                   key={item.step}
-                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
+                  className={`flex items-center gap-2.5 p-3 rounded-xl border-2 text-sm font-extrabold transition-colors ${
                     isDone
-                      ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                      ? "bg-emerald-50 border-emerald-300 text-emerald-950"
                       : isActive
-                      ? "bg-teal-50 border-teal-400 text-teal-900"
-                      : "bg-slate-50 border-slate-200 text-slate-400"
+                      ? "bg-teal-50 border-teal-500 text-teal-950"
+                      : "bg-slate-50 border-slate-200 text-slate-500"
                   }`}
                 >
                   {isDone ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
                   ) : isActive ? (
-                    <Loader2 className="h-4 w-4 text-teal-700 animate-spin shrink-0" />
+                    <Loader2 className="h-5 w-5 text-teal-700 animate-spin shrink-0" />
                   ) : (
-                    <span className="h-5 w-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs shrink-0">
+                    <span className="h-6 w-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs shrink-0">
                       {item.step}
                     </span>
                   )}
@@ -361,8 +385,17 @@ export function ScannerWorkbench() {
         </div>
       )}
 
-      {/* Upload & Camera Zone */}
+      {/* Step 2: Large Upload & Camera Zone */}
       <section className="no-print bg-white border-2 border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div>
+          <h2 className="text-xl font-extrabold text-slate-950">
+            Step 2: Take Photos or Upload Medicine Strips
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 mt-0.5">
+            Upload 1 to 5 photos of medicine strips or a handwritten prescription.
+          </p>
+        </div>
+
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -379,7 +412,7 @@ export function ScannerWorkbench() {
           className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center transition-colors ${
             isDragging
               ? "border-teal-600 bg-teal-50"
-              : "border-slate-300 bg-slate-50/70 hover:border-teal-500"
+              : "border-slate-300 bg-slate-50 hover:border-teal-600"
           }`}
         >
           <input
@@ -394,34 +427,30 @@ export function ScannerWorkbench() {
             }}
           />
 
-          <div className="max-w-lg mx-auto space-y-3">
-            <div className="h-12 w-12 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center mx-auto">
-              <UploadCloud className="h-6 w-6" />
+          <div className="max-w-xl mx-auto space-y-4">
+            <div className="h-14 w-14 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center mx-auto">
+              <UploadCloud className="h-7 w-7" />
             </div>
-            <h2 className="text-lg font-extrabold text-slate-900">
-              Drop 2–5 Medicine Strips or a Handwritten Prescription
-            </h2>
-            <p className="text-sm text-slate-600">
-              All images are batched into <strong>one single Gemini Vision call</strong> to save
-              latency and protect API rate limits.
-            </p>
+            <div className="text-lg font-extrabold text-slate-950">
+              Tap one of the big buttons below to add photos
+            </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 pt-1">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-xs"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-4 min-h-14 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-base font-extrabold shadow-sm"
               >
-                <FileImage className="h-4 w-4" />
-                Choose Strip Photos
+                <FileImage className="h-5 w-5" />
+                Choose Photos from Device
               </button>
               <button
                 type="button"
                 onClick={openLiveCamera}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-sm font-bold"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-4 min-h-14 rounded-2xl bg-white hover:bg-slate-100 border-2 border-slate-400 text-slate-950 text-base font-extrabold"
               >
-                <Camera className="h-4 w-4 text-teal-700" />
-                Use Live Camera
+                <Camera className="h-5 w-5 text-teal-700" />
+                Take Photo with Camera
               </button>
             </div>
           </div>
@@ -429,26 +458,26 @@ export function ScannerWorkbench() {
 
         {/* Selected Thumbnails */}
         {files.length > 0 && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-slate-800">
-                {files.length} / 5 Images Ready for Batched Gemini Vision Scan
+          <div className="space-y-4 bg-teal-50/60 border-2 border-teal-200 rounded-2xl p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span className="text-base font-extrabold text-slate-950">
+                {files.length} of 5 Photos Selected
               </span>
               <button
                 type="button"
                 disabled={extracting}
                 onClick={handleGeminiExtract}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 disabled:bg-slate-400 text-white text-sm font-bold shadow-sm"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-13 rounded-xl bg-slate-950 hover:bg-slate-800 disabled:bg-slate-400 text-white text-base font-extrabold shadow-sm"
               >
                 {extracting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Reading Strips with Gemini...
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Reading Your Medicines...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4 text-amber-300" />
-                    Scan {files.length} Image{files.length > 1 ? "s" : ""} in 1 Batch
+                    <Sparkles className="h-5 w-5 text-amber-300" />
+                    Read All {files.length} Photo{files.length > 1 ? "s" : ""} Now
                   </>
                 )}
               </button>
@@ -458,7 +487,7 @@ export function ScannerWorkbench() {
               {files.map((file, idx) => (
                 <div
                   key={`${file.name}-${idx}`}
-                  className="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square"
+                  className="relative group rounded-xl overflow-hidden border-2 border-slate-300 bg-slate-100 aspect-square"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -469,13 +498,13 @@ export function ScannerWorkbench() {
                   <button
                     type="button"
                     onClick={() => removeFile(idx)}
-                    className="absolute top-1.5 right-1.5 p-1.5 rounded-full bg-slate-900/80 text-white hover:bg-rose-600"
-                    title="Remove image"
+                    className="absolute top-2 right-2 p-2 rounded-full bg-rose-600 text-white hover:bg-rose-700 shadow-md"
+                    title="Remove photo"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
-                  <div className="absolute bottom-0 inset-x-0 bg-slate-900/70 text-white text-[11px] px-2 py-1 truncate">
-                    #{idx + 1} {file.name}
+                  <div className="absolute bottom-0 inset-x-0 bg-slate-950/80 text-white text-xs font-bold px-2.5 py-1.5 truncate">
+                    Photo #{idx + 1}
                   </div>
                 </div>
               ))}
@@ -484,15 +513,15 @@ export function ScannerWorkbench() {
         )}
 
         {/* Built-In Demo Mode Bar */}
-        <div className="border-t border-slate-200 pt-4">
+        <div className="border-t-2 border-slate-200 pt-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-teal-700" />
-              Load Demo Strips (No Camera / Instant Judge Mode)
+            <div className="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-teal-700" />
+              Or Load an Instant Example (No Photos Needed)
             </div>
             {activePresetTitle && (
-              <span className="text-xs font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full">
-                Active Demo: {activePresetTitle}
+              <span className="text-xs font-extrabold text-teal-900 bg-teal-100 px-3 py-1 rounded-full">
+                Showing: {activePresetTitle}
               </span>
             )}
           </div>
@@ -502,26 +531,26 @@ export function ScannerWorkbench() {
                 key={preset.id}
                 type="button"
                 onClick={() => loadDemoPreset(preset)}
-                className="text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-300 transition-colors group"
+                className="text-left p-4 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-teal-50 hover:border-teal-600 transition-colors group"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
                     {preset.badge}
                   </span>
                   <span
-                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                    className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
                       preset.severityHint === "HIGH"
-                        ? "bg-rose-100 text-rose-800"
-                        : "bg-emerald-100 text-emerald-800"
+                        ? "bg-rose-100 text-rose-900"
+                        : "bg-emerald-100 text-emerald-900"
                     }`}
                   >
                     {preset.severityHint}
                   </span>
                 </div>
-                <div className="font-extrabold text-sm text-slate-900 mt-1 group-hover:text-teal-900">
+                <div className="font-extrabold text-base text-slate-950 mt-1.5 group-hover:text-teal-900">
                   {preset.title}
                 </div>
-                <div className="text-xs text-slate-600 mt-0.5">{preset.subtitle}</div>
+                <div className="text-sm text-slate-700 mt-1">{preset.subtitle}</div>
               </button>
             ))}
           </div>
@@ -530,27 +559,27 @@ export function ScannerWorkbench() {
 
       {/* Error Alert */}
       {errorMsg && (
-        <div className="no-print bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 flex items-start gap-3 text-rose-950">
-          <AlertCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
-          <div className="text-sm font-medium">{errorMsg}</div>
+        <div className="no-print bg-rose-50 border-2 border-rose-400 rounded-2xl p-5 flex items-start gap-3 text-rose-950">
+          <AlertCircle className="h-6 w-6 text-rose-600 shrink-0 mt-0.5" />
+          <div className="text-base font-bold">{errorMsg}</div>
         </div>
       )}
 
       {/* Gemini Notes */}
       {pipelineNotes.length > 0 && (
-        <div className="no-print bg-teal-50 border border-teal-200 rounded-xl px-4 py-3 text-xs sm:text-sm text-teal-950 flex flex-wrap items-center justify-between gap-2">
+        <div className="no-print bg-teal-50 border-2 border-teal-200 rounded-xl px-4 py-3.5 text-sm sm:text-base text-teal-950 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <strong>Pipeline Notes:</strong> {pipelineNotes.join(" • ")}
+            <strong>Note:</strong> {pipelineNotes.join(" • ")}
           </div>
           {modelUsed && (
-            <span className="text-xs font-bold bg-white px-2.5 py-1 rounded-lg border border-teal-200">
-              Engine: {modelUsed}
+            <span className="text-xs font-extrabold bg-white px-3 py-1 rounded-lg border border-teal-300">
+              {modelUsed}
             </span>
           )}
         </div>
       )}
 
-      {/* Step 2: Review & Edit Extracted Medicines */}
+      {/* Step 3: Review & Edit Extracted Medicines */}
       {extractedMeds.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -569,7 +598,7 @@ export function ScannerWorkbench() {
         </motion.div>
       )}
 
-      {/* Safety Audit Dashboard */}
+      {/* Step 4: Safety Audit Dashboard */}
       {auditResult && (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -586,16 +615,18 @@ export function ScannerWorkbench() {
 
       {/* Live Camera Modal */}
       {cameraOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl">
-            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-              <span className="font-extrabold text-slate-900">Capture Medicine Strip</span>
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl border-2 border-slate-300">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <span className="font-extrabold text-lg text-slate-950">
+                Hold Medicine Strip in Front of Camera
+              </span>
               <button
                 type="button"
                 onClick={stopCamera}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"
+                className="p-2 rounded-lg hover:bg-slate-100 text-slate-700"
               >
-                <X className="h-5 w-5" />
+                <X className="h-6 w-6" />
               </button>
             </div>
             <div className="bg-black aspect-video relative">
@@ -611,17 +642,17 @@ export function ScannerWorkbench() {
               <button
                 type="button"
                 onClick={stopCamera}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700"
+                className="px-5 py-3 rounded-xl border-2 border-slate-300 text-base font-bold text-slate-800"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={capturePhoto}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-base font-extrabold"
               >
-                <Camera className="h-4 w-4" />
-                Capture Photo
+                <Camera className="h-5 w-5" />
+                Take Photo
               </button>
             </div>
           </div>
