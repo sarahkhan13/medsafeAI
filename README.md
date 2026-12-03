@@ -1,13 +1,9 @@
-<div align="center">
+![MedSafe AI Banner](https://placehold.co/1000x220/0f766e/ffffff/png?text=MedSafe+AI+%E2%80%94+Medicine+Safety+Checker)
 
-![MedSafe AI Banner](https://capsule-render.vercel.app/api?type=waving&color=0f766e&height=200&section=header&text=MedSafe%20AI&fontSize=52&fontColor=ffffff&desc=Smart%20Medicine%20Strip%20%26%20Prescription%20Safety%20Checker&descSize=18&descAlignY=72)
-
-[![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Gemini Vision](https://img.shields.io/badge/Gemini-Multimodal%20Vision-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![SQLite](https://img.shields.io/badge/SQLite-aiosqlite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-
-</div>
+[![Next.js](https://raster.shields.io/badge/Next.js-App_Router-000000.png?style=for-the-badge)](https://nextjs.org/)
+[![FastAPI](https://raster.shields.io/badge/FastAPI-Python-009688.png?style=for-the-badge)](https://fastapi.tiangolo.com/)
+[![Gemini Vision](https://raster.shields.io/badge/Gemini-Multimodal_Vision-4285F4.png?style=for-the-badge)](https://ai.google.dev/)
+[![SQLite](https://raster.shields.io/badge/SQLite-aiosqlite-003B57.png?style=for-the-badge)](https://www.sqlite.org/)
 
 # MedSafe AI — Smart Medicine Strip & Prescription Safety Checker
 
@@ -37,18 +33,11 @@ flowchart LR
 
 ## Visual Analytics & Cost Savings Graphs
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <strong>Branded vs. Jan Aushadhi Monthly Cost (INR)</strong><br/><br/>
-      <img src="https://quickchart.io/chart?width=480&height=300&c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27Paracetamol%27%2C%27Metformin%27%2C%27Atorvastatin%27%2C%27Pantoprazole%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Branded%20(INR)%27%2CbackgroundColor%3A%27%23e11d48%27%2Cdata%3A%5B120%2C280%2C450%2C310%5D%7D%2C%7Blabel%3A%27Jan%20Aushadhi%20(INR)%27%2CbackgroundColor%3A%27%230f766e%27%2Cdata%3A%5B22%2C48%2C65%2C38%5D%7D%5D%7D%2Coptions%3A%7Bplugins%3A%7Blegend%3A%7Bposition%3A%27bottom%27%7D%7D%7D%7D" alt="Jan Aushadhi Savings Chart" />
-    </td>
-    <td align="center" width="50%">
-      <strong>Deterministic Safety Engine Checks</strong><br/><br/>
-      <img src="https://quickchart.io/chart?width=480&height=300&c=%7Btype%3A%27doughnut%27%2Cdata%3A%7Blabels%3A%5B%27Duplicate%20Salts%27%2C%27Drug-Drug%20Clashes%27%2C%27Food%20Rules%27%2C%27Expiry%20Alerts%27%2C%27Generic%20Pricing%27%5D%2Cdatasets%3A%5B%7Bdata%3A%5B25%2C25%2C20%2C15%2C15%5D%2CbackgroundColor%3A%5B%27%23e11d48%27%2C%27%23f59e0b%27%2C%27%230ea5e9%27%2C%27%238b5cf6%27%2C%27%230f766e%27%5D%7D%5D%7D%2Coptions%3A%7Bplugins%3A%7Blegend%3A%7Bposition%3A%27bottom%27%7D%7D%7D%7D" alt="Safety Engine Checks Breakdown" />
-    </td>
-  </tr>
-</table>
+### Branded vs. Jan Aushadhi Monthly Cost (INR)
+![Jan Aushadhi Savings Chart](https://quickchart.io/chart?width=640&height=340&c=%7Btype%3A%27bar%27%2Cdata%3A%7Blabels%3A%5B%27Paracetamol%27%2C%27Metformin%27%2C%27Atorvastatin%27%2C%27Pantoprazole%27%5D%2Cdatasets%3A%5B%7Blabel%3A%27Branded%20(INR)%27%2CbackgroundColor%3A%27%23e11d48%27%2Cdata%3A%5B120%2C280%2C450%2C310%5D%7D%2C%7Blabel%3A%27Jan%20Aushadhi%20(INR)%27%2CbackgroundColor%3A%27%230f766e%27%2Cdata%3A%5B22%2C48%2C65%2C38%5D%7D%5D%7D%2Coptions%3A%7Bplugins%3A%7Blegend%3A%7Bposition%3A%27bottom%27%7D%7D%7D%7D)
+
+### Deterministic Safety Engine Checks
+![Safety Engine Checks Breakdown](https://quickchart.io/chart?width=640&height=340&c=%7Btype%3A%27doughnut%27%2Cdata%3A%7Blabels%3A%5B%27Duplicate%20Salts%27%2C%27Drug-Drug%20Clashes%27%2C%27Food%20Rules%27%2C%27Expiry%20Alerts%27%2C%27Generic%20Pricing%27%5D%2Cdatasets%3A%5B%7Bdata%3A%5B25%2C25%2C20%2C15%2C15%5D%2CbackgroundColor%3A%5B%27%23e11d48%27%2C%27%23f59e0b%27%2C%27%230ea5e9%27%2C%27%238b5cf6%27%2C%27%230f766e%27%5D%7D%5D%7D%2Coptions%3A%7Bplugins%3A%7Blegend%3A%7Bposition%3A%27bottom%27%7D%7D%7D%7D)
 
 ---
 
